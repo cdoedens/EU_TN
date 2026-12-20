@@ -25,25 +25,8 @@ DATA_DIR = Path(__file__).parent.parent / "data" / RUN_ID
 # %%
 FIG_DIR = Path(__file__).parent.parent / "figures" / RUN_ID
 
-# %%
-# Both of the below datasets must be explicitly downloaded and added to the directory
-
-# TN-IE emissions come from the paper:
-# Wheatley, J. (2023). Temperature neutrality and Irish methane policy. Climate Policy, 23(10), 1229–1242.
-# https://doi.org/10.1080/14693062.2023.2191921
-TN_IE_EMISSIONS = (
-    Path(__file__).parent.parent / "data" / "irish_emissions" / "allgas_irl.csv"
-)
-
-# Historical emissions for low-income countries:
-# Gütschow, J.; Jeﬀery, L.; Gieseke, R. (2019): The PRIMAP-hist national historical emissions time
-# series v2.0 (1850-2016). GFZ Data Services.https://doi.org/10.5880/PIK.2019.001
-PRIMAP_EMISSIONS = (
-    Path(__file__).parent.parent
-    / "data"
-    / "PRIMAP-hist_v2.0_11-Dec-2018"
-    / "PRIMAP-hist_v2.0_11-Dec-2018.csv"
-)
+EU_EMISSIONS_DIR = DATA_DIR = Path(__file__).parent.parent / "data" / "EU_emissions"
+EU_MAGICC_EMISSIONS = EU_EMISSIONS_DIR / "emissions_magicc.csv"
 
 # %%
 # Nicholls ZRJ, Meinshausen M, Lewis J, Gieseke R, Dommenget D, Dorheim K, et al. Reduced Complexity Model Intercomparison
@@ -71,10 +54,7 @@ BASELINE_SCENARIOS = [
 ]
 BASELINE_ATTRIBUTION_SCENARIO_SEPARATOR = "___"
 
-# %%
-NATIONAL_EMISSIONS = (
-    DATA_DIR / "interim" / "national-emissions" / "national-emissions.csv"
-)
+
 EMISSIONS_TO_RUN = DATA_DIR / "interim" / "emissions-to-run" / "emissions-to-run.csv"
 MAGICC_RESULTS = DATA_DIR / "interim" / "magicc-output" / "magicc-results.csv"
 DELTAS = DATA_DIR / "interim" / "deltas-data" / "deltas.csv"
