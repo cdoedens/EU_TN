@@ -21,11 +21,10 @@ To create the virtual environment, run
 # Tell poetry to put virtual environments in the project
 poetry config virtualenvs.in-project true
 poetry install --all-extras
-poetry run pre-commit install
 ```
 
 These steps are also captured in the `Makefile` so if you want a single
-command, you can instead simply run `make virtual-enviroment`.
+command, you can instead simply run `make virtual-environment`.
 
 Having installed your virtual environment, you can now run commands in your
 virtual environment using
@@ -63,15 +62,8 @@ In this repository, we use the following tools:
   - we track the `poetry.lock` file so that the environment is completely
     reproducible on other machines or by other people (e.g. if you want a
     colleague to take a look at what you've done)
-- [pre-commit](https://pre-commit.com/) with some very basic settings to get some
-  easy wins in terms of maintenance, specifically:
-  - code formatting with [black](https://black.readthedocs.io/en/stable/)
-  - basic file checks (removing unneeded whitespace, not committing large
-    files etc.)
-  - (for more thoughts on the usefulness of pre-commit, see
-    [general principles: automation](https://gitlab.com/znicholls/mullet-rse/-/blob/main/book/general-principles/automation.md)
-    track your notebooks using
-    [jupytext](https://jupytext.readthedocs.io/en/latest/index.html)
+- track your notebooks using
+  [jupytext](https://jupytext.readthedocs.io/en/latest/index.html)
     (for more thoughts on the usefulness of Jupytext, see
     [tips and tricks: Jupytext](https://gitlab.com/znicholls/mullet-rse/-/blob/main/book/tips-and-tricks/managing-notebooks-jupytext.md))
   - this avoids nasty merge conflicts and incomprehensible diffs

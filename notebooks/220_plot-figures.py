@@ -69,6 +69,9 @@ mean_scm = scmdata.ScmRun(mean_df)
 
 ax = mean_scm.convert_unit(mean_scm.get_unique_meta("unit")[-1]).lineplot(
     hue="scenario",
+    # Each EU scenario has one delta per baseline (ssp119, ssp126). Without
+    # style="baseline" both get drawn as one line, zig-zagging between them.
+    style="baseline",
     estimator=None,
     time_axis="year",
 )

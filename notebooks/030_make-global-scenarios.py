@@ -21,6 +21,7 @@ import matplotlib.pyplot as plt
 import scmdata
 import tqdm.autonotebook as tqdman
 import datetime as dt
+import pandas as pd
 
 from config import (
     EU_MAGICC_EMISSIONS,
@@ -32,6 +33,24 @@ from config import (
 
 # %%
 eu_emissions = scmdata.ScmRun(EU_MAGICC_EMISSIONS)
+
+# %%
+# The EU data splits methane into sub-categories (e.g. "Emissions|CH4|Biogenic",
+# "Emissions|CH4|Fossil"), but the global scenarios only have "Emissions|CH4".
+# Sum the parts so the EU methane lines up with (and is subtracted from) the
+# global total, rather than being silently dropped.
+eu_ts = eu_emissions.timeseries()
+is_ch4_part = eu_ts.index.get_level_values("variable").str.startswith("Emissions|CH4|")
+if is_ch4_part.any():
+    group_levels = [n for n in eu_ts.index.names if n != "variable"]
+    ch4_total = eu_ts[is_ch4_part].groupby(group_levels).sum(min_count=1)
+    ch4_total["variable"] = "Emissions|CH4"
+    ch4_total = ch4_total.set_index("variable", append=True).reorder_levels(
+        eu_ts.index.names
+    )
+    eu_emissions = scmdata.ScmRun(pd.concat([eu_ts[~is_ch4_part], ch4_total]))
+
+eu_emissions.get_unique_meta("variable")
 
 # %%
 RCMIP_SCENARIO_EMISSIONS_CLEAN
@@ -65,10 +84,16 @@ for baseline_scenario in tqdman.tqdm(BASELINE_SCENARIOS, desc="baseline scenario
         desc="attribution scenarios",
         leave=False,
     ):
-        unchanged_vars = list(
-            set(baseline_emissions.get_unique_meta("variable"))
-            - set(eu_scenario.get_unique_meta("variable"))
+        eu_vars = set(eu_scenario.get_unique_meta("variable"))
+        baseline_vars = set(baseline_emissions.get_unique_meta("variable"))
+        unmatched = eu_vars - baseline_vars
+        assert not unmatched, (
+            f"EU variables with no matching global variable (would be dropped): {unmatched}"
         )
+        # one timeseries per variable, otherwise the subtraction is ambiguous
+        assert eu_scenario.shape[0] == len(eu_vars), eu_scenario.meta
+
+        unchanged_vars = list(baseline_vars - eu_vars)
 
         to_update = baseline_emissions.filter(variable=unchanged_vars, keep=False)
 
@@ -86,6 +111,9 @@ for baseline_scenario in tqdman.tqdm(BASELINE_SCENARIOS, desc="baseline scenario
                 "scenario": new_scenario,
                 "model": "delta",
             },
+        )
+        assert set(delta_emissions.get_unique_meta("variable")) == eu_vars, (
+            delta_emissions.get_unique_meta("variable")
         )
 
         unchanged = baseline_emissions.filter(variable=unchanged_vars).copy()
