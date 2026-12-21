@@ -23,7 +23,7 @@ import tqdm.autonotebook as tqdman
 import datetime as dt
 
 from config import (
-    NATIONAL_EMISSIONS,
+    EU_MAGICC_EMISSIONS,
     BASELINE_ATTRIBUTION_SCENARIO_SEPARATOR,
     BASELINE_SCENARIOS,
     EMISSIONS_TO_RUN,
@@ -31,7 +31,10 @@ from config import (
 )
 
 # %%
-national_emissions = scmdata.ScmRun(NATIONAL_EMISSIONS)
+eu_emissions = scmdata.ScmRun(EU_MAGICC_EMISSIONS)
+
+# %%
+RCMIP_SCENARIO_EMISSIONS_CLEAN
 
 # %%
 # Some of the data is in 10 year time steps, so this interpolates
@@ -45,7 +48,7 @@ baseline_scenario_emissions_interpolated = scmdata.ScmRun(inter_baseline_df)
 
 # %%
 """
-Subtracts national emissions from global emissions, as per the "all-but-one" approach for emissions attribution.
+Subtracts EU emissions from global emissions, as per the "all-but-one" approach for emissions attribution.
 For more details see Trudinger & Enting (2005), Part 5. Residual Attribution Method.
 https://link.springer.com/article/10.1007/s10584-005-6012-2
 """
@@ -57,14 +60,14 @@ for baseline_scenario in tqdman.tqdm(BASELINE_SCENARIOS, desc="baseline scenario
 
     to_run.append(baseline_emissions)
 
-    for national_scenario in tqdman.tqdm(
-        national_emissions.groupby("scenario"),
+    for eu_scenario in tqdman.tqdm(
+        eu_emissions.groupby("scenario"),
         desc="attribution scenarios",
         leave=False,
     ):
         unchanged_vars = list(
             set(baseline_emissions.get_unique_meta("variable"))
-            - set(national_scenario.get_unique_meta("variable"))
+            - set(eu_scenario.get_unique_meta("variable"))
         )
 
         to_update = baseline_emissions.filter(variable=unchanged_vars, keep=False)
@@ -72,13 +75,13 @@ for baseline_scenario in tqdman.tqdm(BASELINE_SCENARIOS, desc="baseline scenario
         baseline_scenario = to_update.get_unique_meta("scenario", True)
         assert BASELINE_ATTRIBUTION_SCENARIO_SEPARATOR not in baseline_scenario
 
-        national_scenario_name = national_scenario.get_unique_meta("scenario", True)
-        assert BASELINE_ATTRIBUTION_SCENARIO_SEPARATOR not in national_scenario_name
+        eu_scenario_name = eu_scenario.get_unique_meta("scenario", True)
+        assert BASELINE_ATTRIBUTION_SCENARIO_SEPARATOR not in eu_scenario_name
 
-        new_scenario = f"{baseline_scenario}{BASELINE_ATTRIBUTION_SCENARIO_SEPARATOR}{national_scenario_name}"
+        new_scenario = f"{baseline_scenario}{BASELINE_ATTRIBUTION_SCENARIO_SEPARATOR}{eu_scenario_name}"
         new_model = "delta"
         delta_emissions = to_update.subtract(
-            national_scenario,
+            eu_scenario,
             op_cols={
                 "scenario": new_scenario,
                 "model": "delta",
@@ -104,8 +107,11 @@ for vdf in to_run.filter(variable=["*CO2*", "*CH4*", "*N2O*"]).groupby("variable
         style="variable", legend=True, time_axis="year"
     )
     ax.legend(loc="center left", bbox_to_anchor=(1.05, 0.5))
-    plt.xlim(1900, 2100)
+    plt.xlim(2020, 2100)
     plt.show()
+
+# %%
+to_run = to_run.filter(year=range(1750, 2100))
 
 # %%
 EMISSIONS_TO_RUN.parent.mkdir(parents=True, exist_ok=True)

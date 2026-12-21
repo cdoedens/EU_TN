@@ -72,6 +72,9 @@ input_emissions = scmdata.ScmRun(EMISSIONS_TO_RUN)
 input_emissions.timeseries()
 
 # %%
+input_emissions
+
+# %%
 with open(os.environ["MAGICC_CONFIG_FILE"]) as fh:
     cfgs_raw = json.load(fh)
 

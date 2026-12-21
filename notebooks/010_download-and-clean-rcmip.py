@@ -116,3 +116,5 @@ scenarios_openscm_runner["variable"] = scenarios_openscm_runner["variable"].appl
 # %%
 RCMIP_SCENARIO_EMISSIONS_CLEAN.parent.mkdir(parents=True, exist_ok=True)
 scenarios_openscm_runner.to_csv(RCMIP_SCENARIO_EMISSIONS_CLEAN)
+
+# %%

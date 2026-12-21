@@ -25,7 +25,7 @@ DATA_DIR = Path(__file__).parent.parent / "data" / RUN_ID
 # %%
 FIG_DIR = Path(__file__).parent.parent / "figures" / RUN_ID
 
-EU_EMISSIONS_DIR = DATA_DIR = Path(__file__).parent.parent / "data" / "EU_emissions"
+EU_EMISSIONS_DIR = Path(__file__).parent.parent / "data" / "EU_emissions"
 EU_MAGICC_EMISSIONS = EU_EMISSIONS_DIR / "emissions_magicc.csv"
 
 # %%
@@ -50,7 +50,8 @@ RCMIP_SCENARIO_EMISSIONS_CLEAN = (
 # %%
 # other baseline scenarios can be added here
 BASELINE_SCENARIOS = [
-    "ssp245",
+    "ssp119",
+    "ssp126"
 ]
 BASELINE_ATTRIBUTION_SCENARIO_SEPARATOR = "___"
 
